@@ -26,11 +26,25 @@ def product_list(request):
 
     category = request.GET.get("category", "").strip()
     if category:
-        products = products.filter(category_id=category)
+        try:
+            category_id = int(category)
+        except ValueError:
+            return JsonResponse({"error": "Invalid category id."}, status=400)
+        products = products.filter(category_id=category_id)
 
-    tag_ids = request.GET.getlist("tags")
+    tag_ids = []
+    for raw_id in request.GET.getlist("tags"):
+        raw_id = raw_id.strip()
+        if not raw_id:
+            continue
+        try:
+            tag_ids.append(int(raw_id))
+        except ValueError:
+            return JsonResponse({"error": "Invalid tag id."}, status=400)
+
     if tag_ids:
-        products = products.filter(tags__id__in=tag_ids).distinct()
+        for tag_id in tag_ids:
+            products = products.filter(tags__id=tag_id)
 
     result = [serialize_product(product) for product in products]
     return JsonResponse(

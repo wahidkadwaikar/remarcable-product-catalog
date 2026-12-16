@@ -1,0 +1,13 @@
+[project]
+name = "remarcable"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "django>=6.1.4",
+    "django-cors-headers>=4.9.0",
+]
+
+[dependency-groups]
+dev = [
+    "django-stubs>=6.1.3",
+]

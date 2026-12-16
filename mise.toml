@@ -1,0 +1,25 @@
+[tools]
+node = "22"
+pnpm = "latest"
+python = "3.12"
+uv = "latest"
+
+[tasks.setup]
+description = "Install backend and frontend dependencies and run migrations"
+run = [
+  "uv sync",
+  "uv run python manage.py migrate",
+  "pnpm --dir frontend install",
+]
+
+[tasks.backend]
+description = "Run the Django dev server on http://localhost:8000"
+run = "uv run python manage.py runserver"
+
+[tasks.frontend]
+description = "Run the Next.js dev server on http://localhost:3000"
+run = "pnpm --dir frontend dev"
+
+[tasks.seed]
+description = "Load the sample categories, tags and products"
+run = "uv run python manage.py seed_data"

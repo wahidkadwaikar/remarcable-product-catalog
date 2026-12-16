@@ -51,7 +51,9 @@ export default function Home() {
   const [category, setCategory] = useState("");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [optionsLoading, setOptionsLoading] = useState(true);
+  const [optionsError, setOptionsError] = useState("");
+  const [productsError, setProductsError] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -62,14 +64,18 @@ export default function Home() {
       .then(([categoryData, tagData]) => {
         setCategories(categoryData.categories);
         setTags(tagData.tags);
+        setOptionsError("");
       })
       .catch((err) => {
         if (err instanceof Error && err.name === "AbortError") return;
-        setError(
+        setOptionsError(
           "Could not load categories and tags. Is the Django API running on " +
             API_BASE +
             "?",
         );
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setOptionsLoading(false);
       });
     return () => controller.abort();
   }, []);
@@ -87,11 +93,11 @@ export default function Home() {
     )
       .then((data) => {
         setProducts(data.products);
-        setError("");
+        setProductsError("");
       })
       .catch((err) => {
         if (err instanceof Error && err.name === "AbortError") return;
-        setError(
+        setProductsError(
           "Could not load products. Is the Django API running on " +
             API_BASE +
             "?",
@@ -127,6 +133,7 @@ export default function Home() {
 
   const hasActiveFilters =
     query.trim() !== "" || category !== "" || selectedTags.length > 0;
+  const error = optionsError || productsError;
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
@@ -217,7 +224,11 @@ export default function Home() {
               </ToggleGroup>
               {tags.length === 0 && (
                 <span className="text-sm text-muted-foreground">
-                  Loading tags…
+                  {optionsLoading
+                    ? "Loading tags…"
+                    : optionsError
+                      ? "Could not load tags."
+                      : "No tags available."}
                 </span>
               )}
             </div>
@@ -255,7 +266,7 @@ export default function Home() {
         )}
       </div>
 
-      {!loading && !error && products.length === 0 && (
+      {!loading && !productsError && products.length === 0 && (
         <p className="rounded-lg border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
           No products match these filters. Try a different description, category
           or tags.
